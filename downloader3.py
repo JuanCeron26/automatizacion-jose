@@ -171,13 +171,16 @@ async def descargar_archivo(page: Page, nombre_archivo: str):
         return
 
     # Mover el archivo desde Descargas de Windows a la carpeta del proyecto
+    # El archivo llega con nombre UUID, lo renombramos directamente con extensión .xlsx
     nombre_descargado = os.path.basename(ruta_en_windows)
-    ruta_temporal = os.path.join(download_dir, f"_temp_{nombre_descargado}")
-    ruta_final    = os.path.join(download_dir, f"{nombre_archivo}.xlsx")
+    ruta_final = os.path.join(download_dir, f"{nombre_archivo}.xlsx")
 
-    print(f"[DOWNLOAD] Moviendo archivo al proyecto...")
-    shutil.move(ruta_en_windows, ruta_temporal)
-    print(f"[DOWNLOAD] ✓ Archivo en proyecto: {ruta_temporal}")
+    print(f"[DOWNLOAD] Archivo descargado: {nombre_descargado}")
+    print(f"[DOWNLOAD] Renombrando a: {os.path.basename(ruta_final)}")
+    
+    # Renombrar directamente al nombre correcto con extensión .xlsx
+    shutil.move(ruta_en_windows, ruta_final)
+    print(f"[DOWNLOAD] ✓ Archivo descargado exitosamente: {ruta_final}")
 
     # Procesar con pandas
     print("\n[MOD] Procesando Excel en thread secundario...")
@@ -185,19 +188,12 @@ async def descargar_archivo(page: Page, nombre_archivo: str):
     try:
         loop = asyncio.get_event_loop()
         total_filas = await loop.run_in_executor(
-            None, _agregar_columna_fecha, ruta_temporal, ruta_final
+            None, _agregar_columna_fecha, ruta_final, ruta_final
         )
         duracion = (datetime.now() - inicio).total_seconds()
         print(f"[MOD] ✓ {total_filas:,} filas en {duracion:.1f}s")
-        print(f"[DOWNLOAD] ✓ Archivo final: {ruta_final}")
+        print(f"[DOWNLOAD] ✓ Archivo final procesado: {ruta_final}")
     except Exception as e:
         print(f"[MOD] ERROR pandas: {e}")
-        if os.path.exists(ruta_temporal):
-            shutil.move(ruta_temporal, ruta_final)
         print(f"[DOWNLOAD] Archivo sin procesar en: {ruta_final}")
-    finally:
-        if os.path.exists(ruta_temporal):
-            try:
-                os.remove(ruta_temporal)
-            except:
-                pass
+        return

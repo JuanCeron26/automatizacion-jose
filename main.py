@@ -22,7 +22,7 @@ async def main():
         # 2. Inicializamos directamente el CONTEXTO PERSISTENTE (Fusión de Browser y Context)
         context = await p.chromium.launch_persistent_context(
             user_data_dir=user_data_dir,
-            channel="chrome",      # Usa tu Google Chrome comercial instalado
+            channel="msedge",      # Usa tu Google Chrome comercial instalado
             headless=False,        # Visible para control visual o MFA si se requiere
             slow_mo=300,           # Estabilidad en las interacciones
             accept_downloads=True, # Habilita la captura de archivos en este contexto
